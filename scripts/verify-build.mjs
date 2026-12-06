@@ -24,7 +24,7 @@ for (const file of htmlFiles) {
   assert.match(html, /id="main"/, `${file}: skip link destination`);
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${file}: exactly one primary heading`);
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
-  if (!html.includes('<project-interactive-media')) assert.equal(scripts.length, 0, `${file}: noninteractive pages need no browser JavaScript`);
+  if (!html.includes('<project-interactive-media') && !html.includes('data-copy-email')) assert.equal(scripts.length, 0, `${file}: noninteractive pages need no browser JavaScript`);
   for (const script of scripts) {
     assert.match(script[1], /\btype="module"/, `${file}: deferred module script`);
     if (/\bsrc="[^"]+"/.test(script[1])) assert.equal(script[2].trim(), '', `${file}: bundled external script`);
@@ -84,4 +84,4 @@ assert.ok(projectFiles.length >= 1, 'Expected generated project detail routes');
 await stat(join(root, 'robots.txt'));
 await stat(join(root, 'sitemap.xml'));
 await stat(join(root, '.nojekyll'));
-console.log(`Verified ${htmlFiles.length} pages, ${projectFiles.length} project routes, and ${links} local references; media scripts are limited to interactive project pages.`);
+console.log(`Verified ${htmlFiles.length} pages, ${projectFiles.length} project routes, and ${links} local references; browser scripts are limited to interactive pages.`);

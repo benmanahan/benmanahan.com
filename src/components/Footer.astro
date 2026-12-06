@@ -14,13 +14,20 @@ const contacts = [
       {site.email ? (
         <details class="email-reveal">
           <summary>Email<Arrow diagonal /></summary>
-          <div class="email-address">{site.email}</div>
+          <div class="email-address">
+            <span class="email-text">{site.email}</span>
+            <button type="button" class="copy-email" data-copy-email aria-label="Copy email address" title="Copy email address">
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5" /><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.5" /></svg>
+              <svg class="check-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <span class="copy-status" data-copy-status role="status"></span>
+          </div>
         </details>
       ) : (
         <span class="contact-placeholder">Email<span class="mono">TO BE ADDED</span></span>
       )}
       {contacts.map(({ label, href }) => href ? (
-        <a href={href}>{label}<Arrow diagonal /></a>
+        <a href={href} target="_blank" rel="noopener noreferrer">{label}<Arrow diagonal /></a>
       ) : (
         <span class="contact-placeholder">{label}<span class="mono">TO BE ADDED</span></span>
       ))}
@@ -32,3 +39,33 @@ const contacts = [
     <span>© {new Date().getFullYear()} BEN MANAHAN</span>
   </div>
 </footer>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((button) => {
+    let resetTimer: number | undefined;
+    button.addEventListener('click', async () => {
+      const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+      const address = button.parentElement?.querySelector('.email-text')?.textContent?.trim();
+      if (!status || !address) return;
+      try {
+        await navigator.clipboard.writeText(address);
+        status.textContent = 'Email copied';
+        button.dataset.copyState = 'copied';
+        button.setAttribute('aria-label', 'Email copied');
+        button.title = 'Email copied';
+      } catch {
+        status.textContent = 'Could not copy email';
+        button.dataset.copyState = 'failed';
+        button.setAttribute('aria-label', 'Could not copy email');
+        button.title = 'Could not copy email';
+      }
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        status.textContent = '';
+        delete button.dataset.copyState;
+        button.setAttribute('aria-label', 'Copy email address');
+        button.title = 'Copy email address';
+      }, 2500);
+    });
+  });
+</script>
